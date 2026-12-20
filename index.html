@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mithu Toy Volume</title>
+<meta name="claude:search" content="A phone remote for a Bluetooth toy. Connect to the toy named Mithu Toy and drag a big slider to set its speaker volume from 0 to 30. Works in Chrome on Android using Web Bluetooth. Also known as a volume control app or Bluetooth volume slider.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7EDF0; --card:#FFFFFF; --ink:#2B1019; --muted:#7A5563;
+  --accent:#B4244F; --accent-ink:#FFFFFF; --track:#EBD0DA; --ok:#1F7A4D; --bad:#B3261E;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1C0C13; --card:#2A1320; --ink:#F9E8EE; --muted:#C39AAB;
+    --accent:#FF6F94; --accent-ink:#2B0713; --track:#4A2536; --ok:#6FE0A5; --bad:#FF8A80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1C0C13; --card:#2A1320; --ink:#F9E8EE; --muted:#C39AAB;
+  --accent:#FF6F94; --accent-ink:#2B0713; --track:#4A2536; --ok:#6FE0A5; --bad:#FF8A80;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:28px 20px 40px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:1.5rem;font-weight:900;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--muted);font-weight:600;line-height:1.45}
+.status{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--muted)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--track);flex:none}
+.status.on{color:var(--ok)} .status.on .dot{background:var(--ok)}
+.status.err{color:var(--bad)} .status.err .dot{background:var(--bad)}
+.panel{background:var(--card);border-radius:28px;padding:26px 22px 24px;display:flex;flex-direction:column;gap:22px}
+.level{text-align:center;line-height:1}
+.level b{font-size:6.5rem;font-weight:900;color:var(--accent);letter-spacing:-.04em}
+.level span{display:block;margin-top:8px;color:var(--muted);font-weight:700}
+.row{display:flex;align-items:center;gap:14px}
+.step{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--track);color:var(--ink);font:900 1.8rem/1 "Nunito",system-ui,sans-serif;cursor:pointer}
+.step:active{transform:scale(.94)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:56px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:linear-gradient(to right,var(--accent) var(--fill,50%),var(--track) var(--fill,50%))}
+input[type=range]::-moz-range-track{height:18px;border-radius:9px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:18px;border-radius:9px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-13px;border-radius:50%;background:var(--accent);border:5px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--accent);border:5px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+input[type=range]:disabled{opacity:.4}
+.presets{display:flex;gap:10px}
+.presets button{flex:1;padding:14px 0;border-radius:16px;border:2px solid var(--track);background:transparent;color:var(--ink);font:800 1rem "Nunito",system-ui,sans-serif;cursor:pointer}
+.presets button:disabled,.step:disabled{opacity:.4}
+.connect{border:0;border-radius:20px;padding:18px;background:var(--accent);color:var(--accent-ink);font:900 1.15rem "Nunito",system-ui,sans-serif;cursor:pointer}
+.connect:active{transform:scale(.98)}
+.note{margin:0;color:var(--muted);font-weight:600;line-height:1.5;font-size:.95rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mithu Toy volume</h1>
+    <p class="sub">Turn the toy on and wait 1 minute. Bluetooth stays on for 3 minutes, then switches off.</p>
+  </header>
+
+  <div class="status" id="status" role="status" aria-live="polite"><i class="dot"></i><span id="statusText">Not connected</span></div>
+
+  <section class="panel" aria-label="Volume">
+    <div class="level"><b id="num">15</b><span>out of 30</span></div>
+    <div class="row">
+      <button class="step" id="minus" aria-label="Quieter" disabled>−</button>
+      <input type="range" id="vol" min="0" max="30" step="1" value="15" aria-label="Volume" disabled>
+      <button class="step" id="plus" aria-label="Louder" disabled>+</button>
+    </div>
+    <div class="presets">
+      <button data-v="8" disabled>Quiet</button>
+      <button data-v="15" disabled>Medium</button>
+      <button data-v="24" disabled>Loud</button>
+    </div>
+  </section>
+
+  <button class="connect" id="connect">Connect to toy</button>
+  <p class="note" id="note">Use Chrome on an Android phone. The new volume is saved on the toy, so it stays after a restart.</p>
+</main>
+
+<script>
+(function(){
+  var SERVICE = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+  var CHAR = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+  var vol = document.getElementById("vol");
+  var num = document.getElementById("num");
+  var statusEl = document.getElementById("status");
+  var statusText = document.getElementById("statusText");
+  var connectBtn = document.getElementById("connect");
+  var note = document.getElementById("note");
+  var minus = document.getElementById("minus");
+  var plus = document.getElementById("plus");
+  var presetBtns = document.querySelectorAll(".presets button");
+
+  var device = null, characteristic = null;
+  var writing = false, pending = null, timer = null;
+
+  function setStatus(text, cls){
+    statusText.textContent = text;
+    statusEl.className = "status" + (cls ? " " + cls : "");
+  }
+  function showLevel(v){
+    num.textContent = v;
+    vol.value = v;
+    vol.style.setProperty("--fill", (v / 30 * 100) + "%");
+  }
+  function enableControls(on){
+    vol.disabled = !on; minus.disabled = !on; plus.disabled = !on;
+    presetBtns.forEach(function(b){ b.disabled = !on; });
+  }
+
+  async function send(v){
+    if (!characteristic) return;
+    if (writing){ pending = v; return; }
+    writing = true;
+    try{
+      await characteristic.writeValue(new TextEncoder().encode(String(v)));
+      setStatus("Connected · volume " + v, "on");
+    }catch(e){
+      setStatus("Could not send. Is the toy still on?", "err");
+    }
+    writing = false;
+    if (pending !== null){ var p = pending; pending = null; send(p); }
+  }
+
+  function change(v){
+    v = Math.max(0, Math.min(30, Math.round(v)));
+    showLevel(v);
+    clearTimeout(timer);
+    timer = setTimeout(function(){ send(v); }, 120);
+  }
+
+  function onDisconnected(){
+    characteristic = null;
+    enableControls(false);
+    connectBtn.hidden = false;
+    connectBtn.textContent = "Connect again";
+    setStatus("Disconnected. Bluetooth on the toy lasts 3 minutes.", "");
+  }
+
+  async function connect(){
+    if (!navigator.bluetooth){
+      setStatus("Bluetooth is not available in this browser", "err");
+      note.textContent = "Open this page in Chrome on an Android phone.";
+      return;
+    }
+    try{
+      setStatus("Looking for Mithu Toy…", "");
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ name: "Mithu Toy" }],
+        optionalServices: [SERVICE]
+      });
+      device.addEventListener("gattserverdisconnected", onDisconnected);
+      setStatus("Connecting…", "");
+      var server = await device.gatt.connect();
+      var service = await server.getPrimaryService(SERVICE);
+      characteristic = await service.getCharacteristic(CHAR);
+
+      try{
+        var dv = await characteristic.readValue();
+        var cur = parseInt(new TextDecoder().decode(dv), 10);
+        if (!isNaN(cur)) showLevel(Math.max(0, Math.min(30, cur)));
+      }catch(e){}
+
+      enableControls(true);
+      connectBtn.hidden = true;
+      setStatus("Connected · volume " + vol.value, "on");
+    }catch(e){
+      if (e && e.name === "NotFoundError"){
+        setStatus("No toy chosen. Wait 1 minute after power-on and try again.", "err");
+      }else if (e && e.name === "SecurityError"){
+        setStatus("Bluetooth is blocked on this page", "err");
+        note.textContent = "Open the page link directly in Chrome, not inside another app.";
+      }else{
+        setStatus("Could not connect. Check the toy is on and Bluetooth is active.", "err");
+      }
+    }
+  }
+
+  vol.addEventListener("input", function(){ change(vol.valueAsNumber); });
+  minus.addEventListener("click", function(){ change(vol.valueAsNumber - 1); });
+  plus.addEventListener("click", function(){ change(vol.valueAsNumber + 1); });
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){ change(parseInt(b.dataset.v, 10)); });
+  });
+  connectBtn.addEventListener("click", connect);
+
+  showLevel(15);
+  if (!navigator.bluetooth){
+    setStatus("Bluetooth is not available in this browser", "err");
+    note.textContent = "Open this page in Chrome on an Android phone.";
+  }
+})();
+</script>
+</body>
+</html>
