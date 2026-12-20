@@ -159,7 +159,7 @@ input[type=range]:disabled{opacity:.4}
     try{
       setStatus("Looking for Mithu Toy…", "");
       device = await navigator.bluetooth.requestDevice({
-        filters: [{ name: "Mithu Toy" }],
+        acceptAllDevices:true,
         optionalServices: [SERVICE]
       });
       device.addEventListener("gattserverdisconnected", onDisconnected);
